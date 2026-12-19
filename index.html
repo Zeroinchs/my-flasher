@@ -4,13 +4,184 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Web Flasher</title>
+  <meta name="description" content="Flash firmware to your ESP32 straight from the browser.">
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #12151c;
+      --border: #222836;
+      --text: #e8eaf0;
+      --muted: #8b93a7;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(124, 92, 255, .22), transparent 60%),
+        radial-gradient(800px 500px at 90% 0%, rgba(0, 212, 255, .14), transparent 60%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    header { text-align: center; max-width: 640px; margin-bottom: 32px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      border: 1px solid rgba(0, 212, 255, .35);
+      background: rgba(0, 212, 255, .08);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 48px);
+      line-height: 1.1;
+      background: linear-gradient(90deg, #fff, #b9a8ff 60%, var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    header p { color: var(--muted); margin-top: 14px; line-height: 1.6; }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+    }
+    .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .meta { font-size: 13px; color: var(--muted); }
+    .meta b { display: block; color: var(--text); font-size: 15px; margin-top: 2px; font-weight: 600; }
+
+    label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 8px; }
+    select {
+      width: 100%;
+      background: #0d1016;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    esp-web-install-button { display: block; }
+    esp-web-install-button button {
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      padding: 15px 20px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--accent), #5b8cff);
+      box-shadow: 0 8px 24px rgba(124, 92, 255, .35);
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+    esp-web-install-button button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 12px 30px rgba(124, 92, 255, .5);
+    }
+    esp-web-install-button button:active { transform: translateY(0); }
+
+    .warn {
+      display: none;
+      margin-bottom: 20px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #ffd8a8;
+      background: rgba(255, 159, 28, .1);
+      border: 1px solid rgba(255, 159, 28, .35);
+    }
+    .warn.show { display: block; }
+
+    .steps { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .steps h2 { font-size: 14px; color: var(--muted); font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .steps ol { padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 1.9; }
+    .steps li::marker { color: var(--accent); font-weight: 700; }
+    .steps b { color: var(--text); font-weight: 600; }
+
+    footer { margin-top: 28px; font-size: 13px; color: var(--muted); text-align: center; }
+    footer a { color: var(--accent-2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ESP Web Tools dialog theme */
+    esp-web-install-button {
+      --esp-tools-button-color: #7c5cff;
+      --esp-tools-button-text-color: #fff;
+      --esp-tools-button-border-radius: 12px;
+    }
+  </style>
 </head>
 <body>
-  <h1>Flash My Firmware</h1>
-  <p>Use desktop Chrome, Edge, or Brave. Plug in your board, then click the button.</p>
-  <esp-web-install-button manifest="manifest.json">
-    <button slot="activate">Install firmware</button>
-  </esp-web-install-button>
+  <header>
+    <span class="badge">ESP32 Web Flasher</span>
+    <h1>Flash My Firmware</h1>
+    <p>Install the latest firmware on your ESP32 directly from your browser. No tools, no drivers to compile, just plug in and click.</p>
+  </header>
+
+  <main class="card">
+    <div class="row">
+      <div class="meta">Chip<b>ESP32</b></div>
+      <div class="meta">Version<b>1.0.0</b></div>
+      <div class="meta">Method<b>Web Serial</b></div>
+    </div>
+
+    <div id="warn" class="warn">
+      Web Serial isn't available in this browser. Use desktop <b>Chrome</b>, <b>Edge</b> or <b>Brave</b> (in Brave, enable <code>brave://flags/#brave-web-serial-api</code>) and open this page over HTTPS.
+    </div>
+
+    <label for="fw">Firmware</label>
+    <select id="fw">
+      <option value="manifest.json">My Firmware (stable)</option>
+      <!-- Add more: <option value="manifest-beta.json">My Firmware (beta)</option> -->
+    </select>
+
+    <esp-web-install-button id="installer" manifest="manifest.json">
+      <button slot="activate">Install firmware</button>
+      <span slot="unsupported"></span>
+      <span slot="not-allowed"></span>
+    </esp-web-install-button>
+
+    <div class="steps">
+      <h2>How to flash</h2>
+      <ol>
+        <li>Connect your ESP32 with a <b>data</b> USB cable.</li>
+        <li>Click <b>Install firmware</b> and pick the serial port.</li>
+        <li>If it won't connect, hold the <b>BOOT</b> button and try again.</li>
+        <li>Wait for the progress to finish, then press <b>EN/RESET</b>.</li>
+      </ol>
+    </div>
+  </main>
+
+  <footer>
+    Open source on <a href="https://github.com/Zeroinchs/my-flasher" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+
+  <script>
+    if (!("serial" in navigator)) document.getElementById("warn").classList.add("show");
+    const installer = document.getElementById("installer");
+    document.getElementById("fw").addEventListener("change", e => {
+      installer.manifest = e.target.value;
+      installer.setAttribute("manifest", e.target.value);
+    });
+  </script>
 </body>
 </html>
