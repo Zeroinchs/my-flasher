@@ -1,4 +1,4 @@
-name: Deploy to Pages
+name: Build and Deploy
 on:
   push:
     branches: [main]
@@ -17,6 +17,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile sketches
+        run: bash scripts/build.sh
       - name: Generate manifests and firmware list
         run: bash scripts/generate.sh
       - uses: actions/configure-pages@v5
